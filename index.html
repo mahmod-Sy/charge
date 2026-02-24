@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الأخوين للديجيتال</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- 1. Color Palette & Variables --- */
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-glass: rgba(15, 23, 42, 0.85);
+            --primary: #06b6d4;
+            --primary-hover: #0891b2;
+            --secondary: #6366f1;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --success: #10b981;
+            --danger: #ef4444;
+            --header-height: 65px;
+            --nav-height: 70px;
+        }
+
+        body.light-mode {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.9);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            padding-bottom: calc(var(--nav-height) + 20px);
+            padding-top: calc(var(--header-height) + 20px);
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at top right, var(--bg-card) 0%, var(--bg-body) 60%);
+        }
+
+        /* --- 2. Loading Screen --- */
+        #loading-screen {
+            position: fixed; inset: 0; background: var(--bg-glass);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: opacity 0.5s ease-out;
+        }
+        .spinner-container { position: relative; width: 100px; height: 100px; }
+        .spinner-ring {
+            width: 100%; height: 100%; border: 4px solid rgba(6, 182, 212, 0.2);
+            border-top: 4px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        .logo-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-weight: 900; font-size: 1.2rem; color: var(--text-main);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- 3. Slider (Ads) --- */
+        .slider-container {
+            width: 100%; height: 160px; position: relative; overflow: hidden;
+            background: #000; margin-top: var(--header-height);
+            display: block;
+        }
+        .slider-wrapper { display: flex; transition: transform 0.5s ease-in-out; height: 100%; }
+        .slide { min-width: 100%; height: 100%; position: relative; cursor: pointer; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* --- 4. News Ticker (RTL Animation Fix) --- */
+        .news-ticker {
+            width: 100%; height: 45px; margin: 15px 0 25px 0;
+            background: var(--primary);
+            color: #ffffff !important; /* Forced White */
+            display: flex; align-items: center;
+            overflow: hidden;
+            border-radius: 50px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+            z-index: 105; /* Higher than header */
+        }
+        .ticker-content {
+            display: inline-block; white-space: nowrap;
+            padding-right: 50vw; /* Start off-screen right */
+            animation: ticker-move 30s linear infinite; /* 30 seconds */
+            font-weight: 700; font-size: 1.15rem;
+            padding-left: 50px;
+            position: relative;
+            z-index: 2;
+        }
+        /* RTL Animation: Moves Right (0) to Left (-100%) */
+        @keyframes ticker-move {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+        .ticker-icon { 
+            position: absolute; left: 25px; font-size: 1.4rem; 
+            color: #ffcc00;
+            animation: pulse-fire 1s infinite alternate;
+        }
+        @keyframes pulse-fire { from { transform: scale(1); text-shadow: 0 0 5px #ff9900; } to { transform: scale(1.2); text-shadow: 0 0 15px #ff6600; } }
+
+        /* --- 5. Header --- */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%; height: var(--header-height);
+            background: var(--bg-glass); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; z-index: 100; border-bottom: 1px solid var(--border);
+        }
+        .menu-btn { font-size: 1.4rem; color: var(--text-main); cursor: pointer; padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.05); }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-text { font-weight: 900; font-size: 1.2rem; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .wallet-area { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 6px 14px; border-radius: 25px; border: 1px solid var(--border); }
+        .balance-text { font-size: 0.9rem; font-weight: 700; color: var(--success); }
+        .add-fund-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--secondary); color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+        /* --- 6. Fixed Back Button --- */
+        .back-btn-fixed {
+            position: fixed; top: 80px; left: 20px; z-index: 90;
+            width: 45px; height: 45px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: 0.3s;
+            opacity: 0; pointer-events: none;
+            transform: translateX(-20px);
+        }
+        .back-btn-fixed.show { opacity: 1; pointer-events: all; transform: translateX(0); }
+        .back-btn-fixed:active { transform: scale(0.9); background: var(--bg-body); }
+
+        /* --- 7. Side Menu --- */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .overlay.active { opacity: 1; visibility: visible; }
+        .side-menu { position: fixed; top: 0; right: -300px; width: 280px; height: 100%; background: var(--bg-card); z-index: 1000; padding: 25px; transition: 0.4s; border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+        .side-menu.active { right: 0; }
+        .menu-item { padding: 16px; border-radius: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 15px; color: var(--text-main); background: transparent; border: none; width: 100%; text-align: right; font-size: 1rem; cursor: pointer; transition: 0.2s; }
+        .menu-item:hover { background: rgba(255,255,255,0.05); transform: translateX(-5px); }
+        
+        /* Theme Toggle */
+        .theme-toggle { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border); }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* --- 8. Bottom Nav --- */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-height); background: var(--bg-glass); backdrop-filter: blur(15px); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; padding: 0 10px; z-index: 90; }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-decoration: none; font-size: 0.75rem; cursor: pointer; height: 100%; transition: 0.3s; }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 5px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-5px); text-shadow: 0 0 15px rgba(6, 182, 212, 0.6); }
+        .nav-item.main-menu.active { color: var(--secondary); transform: scale(1.1); }
+
+        /* --- 9. Main Content --- */
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px 20px; min-height: 60vh; }
+        .section-title { font-size: 1.4rem; margin-bottom: 20px; font-weight: 800; border-right: 4px solid var(--secondary); padding-right: 12px; opacity: 0; animation: fadeInUp 0.6s forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 10. Grid & Cards --- */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; }
+        @media(min-width: 768px) { .grid-container { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 30px; } }
+
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: 0.4s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); opacity: 0; animation: fadeInUp 0.6s forwards; animation-delay: 0.1s; }
+        .card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+        .card-img { width: 100%; height: 140px; object-fit: cover; display: block; }
+        .card-body { padding: 15px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 5px; color: var(--text-main); }
+
+        /* --- 11. Inputs & Labels --- */
+        .input-card { background: var(--bg-card); padding: 25px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .main-input { width: 100%; padding: 16px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 12px; color: var(--text-main); font-size: 1.1rem; text-align: center; outline: none; transition: 0.3s; }
+        .main-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.1); }
+        
+        .input-label-group {
+            display: flex; align-items: center; gap: 10px;
+            color: var(--primary); font-weight: 700; font-size: 1rem;
+            margin-bottom: 10px; background: rgba(6, 182, 212, 0.1);
+            padding: 8px 15px; border-radius: 8px; width: fit-content;
+        }
+        
+        .action-area { position: fixed; bottom: var(--nav-height); left: 0; width: 100%; background: var(--bg-card); padding: 15px 20px; border-top: 1px solid var(--border); transform: translateY(100%); transition: 0.3s; z-index: 80; box-shadow: 0 -5px 20px rgba(0,0,0,0.2); }
+        .action-area.show { transform: translateY(0); }
+        .buy-btn { width: 100%; padding: 16px; background: linear-gradient(45deg, var(--primary), #0891b2); border: none; border-radius: 12px; color: white; font-size: 1.1rem; font-weight: 800; cursor: pointer; box-shadow: 0 5px 15px rgba(6, 182, 212, 0.4); transition: 0.2s; letter-spacing: 0.5px; }
+        
+        /* --- Payment Styles --- */
+        .copy-number-box {
+            background: rgba(0,0,0,0.3); border: 1px dashed var(--border);
+            border-radius: 10px; padding: 15px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .copy-number-box:active { background: rgba(6, 182, 212, 0.15); border-color: var(--primary); transform: scale(0.99); }
+        .number-val { font-family: monospace; font-size: 1.3rem; letter-spacing: 2px; color: var(--text-main); font-weight: bold; direction: ltr; }
+        .copy-hint { font-size: 0.75rem; color: var(--text-muted); }
+
+        .qr-container { text-align: center; margin: 20px 0; padding: 15px; background: white; border-radius: 15px; display: inline-block; border: 4px solid var(--bg-card); position: relative; }
+        .qr-img { width: 160px; height: 160px; }
+
+        .buttons-group { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .btn-action { flex: 1; padding: 10px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: white; display: flex; align-items: center; justify-content: center; gap: 5px; transition: 0.2s; }
+        .btn-sham-deep { background: linear-gradient(135deg, #27ae60, #2ecc71); box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3); }
+        .btn-download { background: var(--secondary); box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3); }
+        .btn-action:active { transform: scale(0.95); }
+
+        /* --- 12. Custom Dropdown --- */
+        .custom-select-wrapper { position: relative; user-select: none; width: 100%; margin-bottom: 20px; }
+        .custom-select-trigger { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 16px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 12px; color: var(--text-main); font-size: 1rem; cursor: pointer; transition: 0.2s; }
+        .custom-select-trigger:hover { border-color: var(--primary); }
+        .custom-options { position: absolute; display: block; top: 100%; left: 0; right: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 50; margin-top: 8px; max-height: 250px; overflow-y: auto; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-10px); transition: 0.3s; }
+        .custom-select-wrapper.open .custom-options { opacity: 1; visibility: visible; pointer-events: all; transform: translateY(0); }
+        .custom-option { padding: 14px; border-bottom: 1px solid var(--border); cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; }
+        .custom-option:hover { background: rgba(6, 182, 212, 0.1); }
+        .arrow { color: var(--primary); transition: 0.3s; }
+        .open .arrow { transform: rotate(180deg); }
+
+        /* --- 13. Modals --- */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
+        .modal-box { background: var(--bg-card); width: 90%; max-width: 450px; border-radius: 20px; padding: 25px; position: relative; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .modal-close { position: absolute; top: 20px; left: 20px; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; transition: 0.2s; }
+        .modal-close:hover { color: var(--danger); }
+
+        /* Status Badges */
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+        .status-accepted { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .status-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .hidden { display: none !important; }
+        .file-upload-label { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 20px; border: 2px dashed var(--border); border-radius: 12px; background: rgba(0,0,0,0.1); cursor: pointer; color: var(--text-muted); transition: 0.2s; }
+        .file-upload-label:hover { border-color: var(--primary); color: var(--primary); background: rgba(6, 182, 212, 0.05); }
+
+    </style>
+</head>
+<body>
+
+    <!-- 1. Loading Screen -->
+    <div id="loading-screen">
+        <div class="spinner-container">
+            <div class="spinner-ring"></div>
+            <div class="logo-center">الأخوين</div>
+        </div>
+        <p style="margin-top: 20px; color: var(--text-muted); font-size: 0.9rem;">جاري تحميل المتجر...</p>
+    </div>
+
+    <!-- 2. Slider (Ads) -->
+    <div class="slider-container" id="sliderSection">
+        <div class="slider-wrapper" id="sliderWrapper"></div>
+    </div>
+
+    <!-- 3. News Ticker -->
+    <div class="news-ticker" id="newsTicker">
+        <i class="fa-solid fa-fire ticker-icon"></i>
+        <div class="ticker-content">أهلا وسهلا بكم في موقع الأخوين للديجيتال كل ما تحتاجه في مكان واحد شكرا لاستخدامك موقعنا</div>
+    </div>
+
+    <!-- 4. Header -->
+    <header>
+        <div class="menu-btn" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></div>
+        <div class="logo-area">
+            <i class="fa-solid fa-gamepad" style="color: var(--primary); font-size: 1.5rem;"></i>
+            <span class="logo-text">الأخوين للديجيتال</span>
+        </div>
+        <div class="wallet-area">
+            <span class="balance-text" id="headerBalance">$0.00</span>
+            <button class="add-fund-btn" onclick="navigate('deposit')"><i class="fa-solid fa-plus"></i></button>
+        </div>
+    </header>
+
+    <!-- 5. Fixed Back Button -->
+    <div class="back-btn-fixed" id="fixedBackBtn" onclick="goBack()">
+        <i class="fa-solid fa-arrow-right"></i>
+    </div>
+
+    <!-- 6. Side Menu -->
+    <div class="overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+    <div class="side-menu" id="sideMenu">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; border-bottom:1px solid var(--border); padding-bottom:20px;">
+            <h3 style="font-size:1.2rem;">القائمة</h3>
+            <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.2rem;" onclick="toggleMenu()"></i>
+        </div>
+        <button class="menu-item" onclick="navigate('home'); toggleMenu()"><i class="fa-solid fa-house"></i> الرئيسية</button>
+        <button class="menu-item" onclick="navigate('wallet'); toggleMenu()"><i class="fa-solid fa-wallet"></i> المحفظة</button>
+        <button class="menu-item" onclick="navigate('deposit'); toggleMenu()"><i class="fa-solid fa-money-bill-transfer"></i> شحن المحفظة</button>
+        <button class="menu-item" onclick="navigate('deposit_history'); toggleMenu()"><i class="fa-solid fa-receipt"></i> سجل المدفوعات</button>
+        <button class="menu-item" onclick="navigate('history'); toggleMenu()"><i class="fa-solid fa-clock-rotate-left"></i> الطلبات السابقة</button>
+        
+        <div class="theme-toggle">
+            <span style="font-weight:bold; font-size:0.9rem;">الوضع الليلي</span>
+            <label class="switch">
+                <input type="checkbox" id="themeSwitch" checked onchange="toggleTheme()">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <!-- 7. Main Content -->
+    <main class="container" id="mainContent"></main>
+
+    <!-- 8. Action Area -->
+    <div class="action-area" id="actionArea">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.9rem; color:var(--text-muted);">الإجمالي:</span>
+            <span style="font-weight:800; color:var(--success); font-size:1.3rem;" id="totalPrice">0.00 $</span>
+        </div>
+        <button class="buy-btn" onclick="processPayment()">إتمام الطلب</button>
+    </div>
+
+    <!-- 9. Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a class="nav-item" onclick="navigate('history')"><i class="fa-solid fa-clock-rotate-left"></i><span>طلباتي</span></a>
+        <a class="nav-item main-menu active" onclick="navigate('home')"><i class="fa-solid fa-store"></i><span>الرئيسية</span></a>
+        <a class="nav-item" onclick="navigate('wallet')"><i class="fa-solid fa-wallet"></i><span>محفظتي</span></a>
+        <a class="nav-item" onclick="navigate('deposit')"><i class="fa-solid fa-circle-dollar-to-slot"></i><span>إيداع</span></a>
+    </nav>
+
+    <!-- 10. Modals -->
+    <div class="modal-overlay" id="detailsModal">
+        <div class="modal-box" style="text-align: right;">
+            <span class="modal-close" onclick="closeModal('detailsModal')">&times;</span>
+            <h3 id="modalTitle" style="margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">تفاصيل</h3>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="modal-box" style="text-align: center;">
+            <span class="modal-close" onclick="closeModal('codeModal')">&times;</span>
+            <i class="fa-solid fa-gift" style="font-size: 4rem; color: var(--secondary); margin-bottom: 20px;"></i>
+            <h3>الكود الخاص بك</h3>
+            <div style="background:rgba(0,0,0,0.3); padding:20px; margin:20px 0; font-family:monospace; font-size:1.3rem; color:var(--primary); word-break:break-all; border:1px dashed var(--primary); border-radius:12px; letter-spacing:2px;" id="generatedCode"></div>
+            <button class="buy-btn" onclick="copyCode()">نسخ الكود</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Loading Screen ---
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loading-screen');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 500);
+            }, 1500);
+        });
+
+        // --- 2. Sync with Admin DB ---
+        function syncWithAdminDB() {
+            const adminDB = JSON.parse(localStorage.getItem('gc_admin_data'));
+            
+            if (adminDB && adminDB.products && adminDB.products.length > 0) {
+                const groupedProducts = {};
+                adminDB.products.forEach(p => {
+                    if (!groupedProducts[p.game]) {
+                        groupedProducts[p.game] = {
+                            id: p.game.toLowerCase().replace(/\s/g, ''),
+                            name: p.game,
+                            img: p.img || `https://ui-avatars.com/api/?name=${p.game}&background=06b6d4&color=fff&size=300`, 
+                            rootType: 'multi',
+                            options: [ { id: 'opt1', name: 'الشحن التلقائي', type: 'topup' } ]
+                        };
+                    }
+                    if(!groupedProducts[p.game].details) groupedProducts[p.game].details = {'opt1': []};
+                    groupedProducts[p.game].details['opt1'].push({
+                        id: 'p'+p.name.replace(/\s/g,''),
+                        name: p.name,
+                        price: p.price,
+                        enabled: p.enabled
+                    });
+                });
+                DB.games = Object.values(groupedProducts);
+            }
+
+            window.currentUser = adminDB ? (adminDB.users.find(u => u.id === 2) || { id: 2, name: 'زائر', balance: 0, vip: 0 }) : { id: 2, name: 'زائر', balance: 0, vip: 0 };
+            loadWalletBalance();
+        }
+
+        // --- 3. Default Data ---
+        const DB = {
+            categories: [
+                { id: 'games', name: 'الألعاب', icon: 'fa-gamepad' },
+                { id: 'cards', name: 'البطاقات', icon: 'fa-credit-card' },
+                { id: 'apps', name: 'التطبيقات', icon: 'fa-mobile' }
+            ],
+            games: [
+                { id: 'pubgm', name: 'PUBG Mobile', img: 'https://picsum.photos/seed/pubg/300/300', rootType: 'multi', options: [ { id: 'srv1', name: 'سيرفر عربي', type: 'topup' }, { id: 'codes', name: 'الأكواد', type: 'store' } ] },
+                { id: 'ff', name: 'Free Fire', img: 'https://picsum.photos/seed/ff/300/300', rootType: 'direct' }
+            ],
+            pubgDetails: {
+                'srv1': [ { id: 'uc60', name: '60 شدة', price: 0.99, enabled: true }, { id: 'uc325', name: '325 شدة', price: 4.99, enabled: true } ],
+                'codes': [ { id: 'c60', name: 'كود 60 شدة', price: 0.99, enabled: true } ]
+            }
+        };
+
+        // State
+        let state = { currentView: 'home', selectedGame: null, selectedOption: null, selectedDenom: null };
+        const main = document.getElementById('mainContent');
+        const actionArea = document.getElementById('actionArea');
+        const sliderSection = document.getElementById('sliderSection');
+        const ticker = document.getElementById('newsTicker');
+        const backBtn = document.getElementById('fixedBackBtn');
+        let navHistory = []; 
+
+        // --- 4. Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initSlider();
+            syncWithAdminDB();
+            navigate('home');
+        });
+
+        // --- 5. Navigation Logic (Updated for Payment View) ---
+        function navigate(view, param = null) {
+            document.getElementById('sideMenu').classList.remove('active');
+            document.getElementById('menuOverlay').classList.remove('active');
+            actionArea.classList.remove('show');
+
+            // Back Button Logic
+            if (view === 'home') {
+                backBtn.classList.remove('show');
+                navHistory = []; 
+            } else {
+                backBtn.classList.add('show');
+                if(navHistory[navHistory.length-1] !== view) navHistory.push(view);
+            }
+
+            // Slider & Ticker
+            if (view === 'home') {
+                sliderSection.style.display = 'block';
+                ticker.style.display = 'flex';
+            } else {
+                sliderSection.style.display = 'none';
+                ticker.style.display = 'none';
+            }
+
+            // Update Bottom Nav
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            if (view === 'home') document.querySelector('.nav-item.main-menu').classList.add('active');
+            else if (view === 'history') document.querySelectorAll('.nav-item')[0].classList.add('active');
+            else if (view === 'wallet') document.querySelectorAll('.nav-item')[2].classList.add('active');
+            else if (view === 'deposit') document.querySelectorAll('.nav-item')[3].classList.add('active');
+            else if (view === 'deposit_history') document.querySelectorAll('.nav-item')[3].classList.add('active'); // Highlight deposit tab on history too
+
+            state.currentView = view;
+
+            if (view === 'home') renderHome();
+            else if (view === 'history') renderHistory();
+            else if (view === 'wallet') renderWallet();
+            else if (view === 'deposit') renderDeposit();
+            else if (view === 'deposit_history') renderDepositHistory();
+            else if (view === 'category') renderCategory(param);
+            else if (view === 'game_root') renderGameRoot(param);
+            else if (view === 'purchase_flow') renderPurchaseFlow(param);
+            else if (view === 'payment_view') renderPaymentView(param); // NEW VIEW
+        }
+
+        function goBack() {
+            navHistory.pop();
+            const prev = navHistory[navHistory.length-1];
+            if (prev) navigate(prev);
+            else navigate('home');
+        }
+
+        function toggleMenu() {
+            document.getElementById('sideMenu').classList.toggle('active');
+            document.getElementById('menuOverlay').classList.toggle('active');
+        }
+
+        // --- 6. Renders ---
+
+        function renderHome() {
+            let html = `<h2 class="section-title">الأقسام</h2><div class="grid-container">`;
+            DB.categories.forEach(cat => {
+                html += `
+                    <div class="card" onclick="navigate('category', '${cat.id}')">
+                        <div class="card-body" style="height: 140px; display:flex; flex-direction:column; justify-content:center; gap:12px;">
+                            <i class="fa-solid ${cat.icon}" style="font-size: 2.8rem; color: var(--primary);"></i>
+                            <div class="card-title">${cat.name}</div>
+                        </div>
+                    </div>`;
+            });
+            html += `</div>`;
+            main.innerHTML = html;
+        }
+
+        function renderWallet() {
+            const balance = getWalletBalance();
+            const deposits = JSON.parse(localStorage.getItem('gc_deposits') || '[]');
+            const totalDeposited = deposits.reduce((acc, curr) => curr.status === 'مقبول' ? acc + curr.amount : acc, 0);
+
+            main.innerHTML = `
+                <div class="grid-container" style="grid-template-columns: 1fr 1fr 1fr; gap:15px; margin-bottom:25px;">
+                    <div class="card" style="padding:20px; text-align:center;"><div style="font-size:1.2rem; font-weight:bold; color:var(--success);">$${balance.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted)">الرصيد</div></div>
+                    <div class="card" style="padding:20px; text-align:center;"><div style="font-size:1.2rem; font-weight:bold;">$${totalDeposited.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted)">الإيداع</div></div>
+                    <div class="card" style="padding:20px; text-align:center;"><div style="font-size:1.2rem; font-weight:bold; color:var(--danger)">$0.00</div><div style="font-size:0.8rem; color:var(--text-muted)">السحب</div></div>
+                </div>
+                <div style="text-align:center; padding:50px; color:var(--text-muted);">
+                    <i class="fa-solid fa-wallet" style="font-size:4rem; margin-bottom:15px; opacity:0.2;"></i>
+                    <p>قم بإدارة أموالك</p>
+                </div>
+            `;
+        }
+
+        // --- 7. NEW: Payment List View (Deposit Main) ---
+        function renderDeposit() {
+            const methods = [
+                { id: 'syr', name: 'SyrCash (سيرياتيل كاش)', type: 'numbers', icon: 'fa-money-bill-wave' },
+                { id: 'cham', name: 'ChamCash (شام كاش)', type: 'qr', icon: 'fa-qrcode' }
+            ];
+            
+            let html = `<h2 class="section-title">اختر طريقة الإيداع</h2>`;
+            
+            html += `<div class="grid-container">`;
+            methods.forEach(m => {
+                const iconBg = m.id === 'syr' ? 'background: linear-gradient(135deg, #FF9900, #FF5500);' : 'background: linear-gradient(135deg, #6366f1, #a855f7);';
+                html += `
+                    <div class="card" onclick="navigate('payment_view', {id: '${m.id}', name: '${m.name}', type: '${m.type}'})">
+                        <div class="card-body" style="height: 140px; display:flex; flex-direction: column; justify-content: center; gap:15px;">
+                            <div style="width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem; ${iconBg}">
+                                <i class="fa-solid ${m.icon}"></i>
+                            </div>
+                            <div class="card-title" style="font-size: 1.1rem;">${m.name}</div>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">اضغط للتفاصيل</span>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            main.innerHTML = html;
+        }
+
+        // --- 8. NEW: Payment Detail View (The "New Page") ---
+        function renderPaymentView(params) {
+            const { id, name, type } = params;
+            const isSyr = type === 'numbers';
+            
+            let content = '';
+
+            if (isSyr) {
+                // SyrCash Content
+                content = `
+                    <div class="copy-number-box" onclick="copyText('099999999')">
+                        <div><div style="font-size:0.9rem; color:var(--text-muted)">Syriatel</div><div class="number-val">099999999</div></div>
+                        <i class="fa-regular fa-copy" style="color:var(--primary); font-size:1.2rem;"></i>
+                    </div>
+                    <div class="copy-number-box" onclick="copyText('094444444')">
+                        <div><div style="font-size:0.9rem; color:var(--text-muted)">MTN</div><div class="number-val">094444444</div></div>
+                        <i class="fa-regular fa-copy" style="color:var(--primary); font-size:1.2rem;"></i>
+                    </div>
+                    <div style="margin-top:25px;">
+                        <label style="display:block; margin-bottom:8px; font-weight:bold;">المبلغ ($)</label>
+                        <input type="number" id="depAmount" class="main-input" placeholder="0.00">
+                    </div>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="proofImg" class="file-input-hidden" accept="image/*" onchange="this.nextElementSibling.style.display='block'; this.nextElementSibling.innerText='تم اختيار الملف'">
+                        <label for="proofImg" class="file-upload-label">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size:1.5rem;"></i>
+                            <span>اضغط لرفع صورة الإيصال</span>
+                        </label>
+                        <div style="color:var(--success); font-size:0.8rem; margin-top:5px; display:none;"></div>
+                    </div>
+                    <button class="buy-btn" style="margin-top:25px;" onclick="submitDeposit('${name}')">تأكيد الإيداع</button>
+                `;
+            } else {
+                // ChamCash Content
+                content = `
+                    <div style="text-align:center; margin:25px 0;">
+                        <div class="qr-container">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=ChamCashExample" class="qr-img">
+                            <div class="buttons-group">
+                                <a href="intent://com.shmacash.shamcash/#Intent;scheme=android-app;end" class="btn-action btn-sham-deep">
+                                    <i class="fa-brands fa-android"></i> فتحميل التطبيق
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="copy-number-box" onclick="copyText('CHAM123456')">
+                        <div><div style="font-size:0.9rem; color:var(--text-muted)">رقم المحفظة</div><div class="number-val">CHAM123456</div></div>
+                        <i class="fa-regular fa-copy" style="color:var(--primary); font-size:1.2rem;"></i>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <label style="display:block; margin-bottom:8px; font-weight:bold;">المبلغ ($)</label>
+                        <input type="number" id="depAmount" class="main-input" placeholder="0.00">
+                    </div>
+                    <div style="margin-top:15px;">
+                        <label style="display:block; margin-bottom:8px; font-weight:bold;">رقم العملية</label>
+                        <input type="text" id="transId" class="main-input" placeholder="ID">
+                    </div>
+                    <button class="buy-btn" style="margin-top:25px;" onclick="submitDeposit('${name}')">تأكيد الإيداع</button>
+                `;
+            }
+
+            main.innerHTML = `
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:25px;">
+                    <i class="fa-solid fa-arrow-right" style="cursor:pointer; font-size:1.2rem;" onclick="navigate('deposit')"></i>
+                    <h3>${name}</h3>
+                </div>
+                <div class="input-card" style="padding:25px; border-radius:20px;">${content}</div>
+            `;
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('تم نسخ الرقم');
+            });
+        }
+
+        function submitDeposit(name) {
+            const amount = parseFloat(document.getElementById('depAmount').value);
+            if (!amount) return alert('أدخل المبلغ');
+            const deposit = { id: Date.now(), method: name, amount: amount, date: new Date().toLocaleString('ar-EG'), status: 'قيد الانتظار', reply: 'جاري المراجعة' };
+            let deps = JSON.parse(localStorage.getItem('gc_deposits') || '[]');
+            deps.unshift(deposit);
+            localStorage.setItem('gc_deposits', JSON.stringify(deps));
+            alert('تم الرفع بنجاح');
+            navigate('deposit_history');
+        }
+
+        // --- 9. History Logic ---
+        function renderHistory() { renderFilteredList('orders'); }
+        function renderDepositHistory() { renderFilteredList('deposits'); }
+
+        function renderFilteredList(type) {
+            const filterHtml = `
+                <div style="display:grid; gap:10px; grid-template-columns: 1fr 1fr; margin-bottom:25px;">
+                    <input type="text" placeholder="بحث..." style="grid-column:1/-1; background:rgba(0,0,0,0.2); border:1px solid var(--border); color:var(--text-main); padding:12px; border-radius:10px; outline:none;" onkeyup="filterList('${type}')">
+                    <input type="date" style="background:rgba(0,0,0,0.2); border:1px solid var(--border); color:var(--text-main); padding:10px; border-radius:10px; outline:none;" onchange="filterList('${type}')">
+                    <input type="date" style="background:rgba(0,0,0,0.2); border:1px solid var(--border); color:var(--text-main); padding:10px; border-radius:10px; outline:none;" onchange="filterList('${type}')">
+                </div>
+            `;
+            let items = type === 'orders' ? JSON.parse(localStorage.getItem('gc_orders') || '[]') : JSON.parse(localStorage.getItem('gc_deposits') || '[]');
+            let listHtml = '';
+            if (items.length === 0) listHtml = `<div style="text-align:center; padding:40px; color:var(--text-muted)">لا توجد بيانات</div>`;
+            else {
+                items.forEach((item, index) => {
+                    const title = type === 'orders' ? item.item : `إيداع ${item.method}`;
+                    const sub = type === 'orders' ? '$'+item.price.toFixed(2) : '$'+item.amount.toFixed(2);
+                    listHtml += `
+                        <div class="card" style="padding:15px; margin-bottom:15px; display:flex; flex-direction:column; gap:8px;" onclick="showItemDetails('${type}', ${index})">
+                            <div style="display:flex; justify-content:space-between; color:var(--text-muted); font-size:0.85rem;">
+                                <span>${item.date}</span>
+                                <span class="status-badge ${item.status === 'مقبول' || item.status === 'مكتمل' ? 'status-accepted' : 'status-pending'}">${item.status}</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong style="font-size:1.1rem;">${title}</strong>
+                                <span style="color:var(--success); font-weight:bold;">${sub}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            main.innerHTML = filterHtml + `<h2 class="section-title" style="margin-top:20px;">${type === 'orders' ? 'الطلبات' : 'المدفوعات'}</h2><div id="listContainer">${listHtml}</div>`;
+            window.currentList = items;
+            window.listType = type;
+        }
+
+        function filterList(type) {
+            const inputs = document.querySelectorAll('input[type="text"], input[type="date"]');
+            const search = inputs[0].value.toLowerCase();
+            const from = inputs[1].value;
+            const to = inputs[2].value;
+            const filtered = window.currentList.filter(item => {
+                const textMatch = (type === 'orders' ? item.item : item.method).toLowerCase().includes(search);
+                let dateMatch = true;
+                if (from || to) {
+                    const itemDate = new Date(item.date).getTime();
+                    if (from && itemDate < new Date(from).getTime()) dateMatch = false;
+                    if (to && itemDate > new Date(to).getTime() + 86400000) dateMatch = false;
+                }
+                return textMatch && dateMatch;
+            });
+            let html = '';
+            if (filtered.length === 0) html = `<div style="text-align:center; padding:20px; color:var(--text-muted)">لا توجد نتائج</div>`;
+            else {
+                filtered.forEach((item) => {
+                     const origIndex = window.currentList.indexOf(item);
+                     const title = type === 'orders' ? item.item : `إيداع ${item.method}`;
+                     const sub = type === 'orders' ? '$'+item.price.toFixed(2) : '$'+item.amount.toFixed(2);
+                     html += `
+                        <div class="card" style="padding:15px; margin-bottom:15px;" onclick="showItemDetails('${type}', ${origIndex})">
+                            <div style="display:flex; justify-content:space-between; color:var(--text-muted); font-size:0.85rem; margin-bottom:5px;">
+                                <span>${item.date}</span>
+                                <span class="status-badge ${item.status === 'مقبول' || item.status === 'مكتمل' ? 'status-accepted' : 'status-pending'}">${item.status}</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between;">
+                                <strong>${title}</strong>
+                                <span style="color:var(--success); font-weight:bold;">${sub}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('listContainer').innerHTML = html;
+        }
+
+        function showItemDetails(type, index) {
+            let list = type === 'orders' ? JSON.parse(localStorage.getItem('gc_orders') || '[]') : JSON.parse(localStorage.getItem('gc_deposits') || '[]');
+            const item = list[index];
+            const title = type === 'orders' ? item.item : `إيداع ${item.method}`;
+            const price = type === 'orders' ? item.price : item.amount;
+            const content = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.95rem;"><span>الخدمة:</span> <strong>${title}</strong></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.95rem;"><span>السعر:</span> <strong style="color:var(--success)">$${price.toFixed(2)}</strong></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.95rem;"><span>التاريخ:</span> <span>${item.date}</span></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.95rem;"><span>الحالة:</span> <span class="status-badge ${item.status === 'مقبول' || item.status === 'مكتمل' ? 'status-accepted' : 'status-pending'}">${item.status}</span></div>
+                <div style="background:rgba(0,0,0,0.2); padding:15px; border-radius:10px; margin-top:15px; font-size:0.9rem; color:var(--text-muted); border-right:3px solid var(--secondary); text-align:right;">
+                    <strong style="display:block; margin-bottom:5px; color:var(--text-main);">رد النظام:</strong>
+                    ${item.reply || 'لا يوجد رد بعد.'}
+                </div>
+            `;
+            document.getElementById('modalTitle').innerText = 'تفاصيل العملية';
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('detailsModal').classList.add('active');
+        }
+
+        // --- 10. Purchase Flow ---
+        function renderPurchaseFlow(params) {
+            state.selectedOption = params;
+            const isTopup = params.type === 'topup';
+            const items = params.gameId.includes('pubg') ? (DB.pubgDetails?.['srv1'] || []) : [{ id: 'd1', name: 'باقة 1', price: 1, enabled: true }];
+            let optionsHtml = '';
+            items.forEach(item => {
+                const disabledClass = item.enabled ? '' : 'disabled';
+                const disabledAttr = item.enabled ? `onclick="selectOption(this, '${item.id}', ${item.price})"` : '';
+                optionsHtml += `<div class="custom-option ${disabledClass}" ${disabledAttr}><span>${item.name}</span><span>$${item.price} ${item.enabled ? '' : '(معطل)'}</span></div>`;
+            });
+            let html = `
+                <div class="input-card">
+                    <div class="input-label-group">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>الشحن التلقائي</span>
+                    </div>
+                    <input type="number" inputmode="numeric" class="main-input" id="userId" placeholder="أدخل الـ ID هنا">
+                </div>
+                <div class="input-card">
+                    <label style="display:block; margin-bottom:10px; color:var(--text-muted); font-size:0.9rem;">اختر الفئة</label>
+                    <div class="custom-select-wrapper" id="customSelect">
+                        <div class="custom-select-trigger"><span id="selectedText">اختر الباقة...</span><i class="fa-solid fa-chevron-down arrow"></i></div>
+                        <div class="custom-options">${optionsHtml}</div>
+                    </div>
+                </div>
+                <div style="height: 80px;"></div>
+            `;
+            main.innerHTML = html;
+            const wrapper = document.getElementById('customSelect');
+            wrapper.querySelector('.custom-select-trigger').addEventListener('click', () => wrapper.classList.toggle('open'));
+            window.addEventListener('click', (e) => { if (!wrapper.contains(e.target)) wrapper.classList.remove('open'); });
+        }
+
+        function selectOption(el, id, price) {
+            document.querySelectorAll('.custom-option').forEach(opt => opt.style.background = 'transparent');
+            el.style.background = 'rgba(6, 182, 212, 0.1)';
+            document.getElementById('selectedText').innerText = el.querySelector('span:first-child').innerText;
+            document.getElementById('customSelect').classList.remove('open');
+            state.selectedDenom = { id: id, price: parseFloat(price) };
+            document.getElementById('totalPrice').innerText = parseFloat(price).toFixed(2) + ' $';
+            actionArea.classList.add('show');
+        }
+
+        function processPayment() {
+            const userId = document.getElementById('userId').value;
+            if (state.selectedOption.type === 'topup' && !userId) return alert('أدخل الآيدي');
+            const btn = document.querySelector('.buy-btn');
+            btn.innerText = 'جاري المعالجة...';
+            setTimeout(() => {
+                const status = 'مكتمل';
+                const code = state.selectedOption.type === 'store' ? 'CODE-' + Math.random().toString(36).substr(2, 6).toUpperCase() : null;
+                const order = { item: state.selectedGame.name + ' - ' + document.getElementById('selectedText').innerText, price: state.selectedDenom.price, date: new Date().toLocaleString('ar-EG'), type: state.selectedOption.type, status: status, reply: 'تمت بنجاح' };
+                let orders = JSON.parse(localStorage.getItem('gc_orders') || '[]');
+                orders.unshift(order);
+                localStorage.setItem('gc_orders', JSON.stringify(orders));
+                btn.innerText = 'إتمام الطلب';
+                actionArea.classList.remove('show');
+                if (code) { document.getElementById('generatedCode').innerText = code; document.getElementById('codeModal').classList.add('active'); } else { alert('تم الشحن'); navigate('history'); }
+            }, 2000);
+        }
+
+        // --- 11. Utilities ---
+        function loadWalletBalance() { document.getElementById('headerBalance').innerText = '$' + getWalletBalance().toFixed(2); }
+        function getWalletBalance() { return parseFloat(localStorage.getItem('gc_balance') || '0'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function copyCode() { navigator.clipboard.writeText(document.getElementById('generatedCode').innerText).then(() => alert('تم النسخ')); }
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.style.cssText = `position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:var(--bg-card); padding:10px 20px; border-radius:50px; border:1px solid var(--success); color:white; z-index:3000; white-space:nowrap; box-shadow:0 5px 15px rgba(0,0,0,0.5); animation:fadeIn 0.3s;`;
+            t.innerHTML = `<i class="fa-solid fa-check" style="color:var(--success); margin-left:5px;"></i> ${msg}`;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+        
+        function toggleTheme() {
+            const isDark = document.getElementById('themeSwitch').checked;
+            if (isDark) { document.body.classList.remove('light-mode'); localStorage.setItem('gc_theme', 'dark'); } 
+            else { document.body.classList.add('light-mode'); localStorage.setItem('gc_theme', 'light'); }
+        }
+        (function loadTheme(){
+            const t = localStorage.getItem('gc_theme');
+            if(t === 'light') { document.body.classList.add('light-mode'); document.getElementById('themeSwitch').checked = false; }
+        })();
+
+        function renderCategory(id) { 
+             const games = DB.games;
+            let html = `<h2 class="section-title">الألعاب</h2><div class="grid-container">`;
+            games.forEach(game => {
+                html += `<div class="card" onclick="navigate('game_root', '${game.id}')"><img src="${game.img}" class="card-img"><div class="card-body"><div class="card-title">${game.name}</div></div></div>`;
+            });
+            html += `</div>`;
+            main.innerHTML = html;
+        }
+        function renderGameRoot(id) {
+             state.selectedGame = DB.games.find(g => g.id === id);
+             if (state.selectedGame.rootType === 'direct') { navigate('purchase_flow', { gameId: id, optionId: 'default', type: 'topup' }); return; }
+             let html = `<div class="input-card" style="text-align:center; margin-bottom:20px;"><img src="${state.selectedGame.img}" style="width:70px; border-radius:12px; border:2px solid var(--border);"><h3 style="margin-top:10px;">${state.selectedGame.name}</h3></div><div class="grid-container">`;
+             state.selectedGame.options.forEach(opt => {
+                 html += `<div class="card" onclick="navigate('purchase_flow', { gameId: '${id}', optionId: '${opt.id}', type: '${opt.type}' })"><div class="card-body" style="height:90px; display:flex; align-items:center; justify-content:center;">${opt.name}</div></div>`;
+             });
+             html += `</div>`;
+             main.innerHTML = html;
+        }
+
+        // Slider & Ticker Init
+        function initSlider() {
+            const wrapper = document.getElementById('sliderWrapper');
+            const ads = [
+                { img: "https://picsum.photos/seed/ad1/800/400", link: "#" },
+                { img: "https://picsum.photos/seed/ad2/800/400", link: "#" },
+                { img: "https://picsum.photos/seed/ad3/800/400", link: "#" }
+            ];
+            ads.forEach(ad => {
+                const slideDiv = document.createElement('div');
+                slideDiv.className = 'slide';
+                slideDiv.innerHTML = `<img src="${ad.img}" alt="Ad">`;
+                wrapper.appendChild(slideDiv);
+            });
+            let idx = 0;
+            setInterval(() => { idx = (idx + 1) % ads.length; wrapper.style.transform = `translateX(${idx * -100}%)`; }, 4000);
+        }
+        function initTicker() { /* Text is static in HTML */ }
+
+    </script>
+</body>
+</html>
